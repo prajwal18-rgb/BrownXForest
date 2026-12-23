@@ -62,6 +62,14 @@ a.book:hover .frame{transform:translateY(-8px)}
 .wave i{width:2px;background:var(--gold);animation:w 1.8s ease-in-out infinite alternate}
 @keyframes w{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 
+/* Chapters */
+.chapters{border-block:1px solid var(--line)}
+.chapter{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 4px;border-top:1px solid var(--line);transition:.3s}
+.chapter:first-child{border-top:0}
+.chapter strong{font:400 1.8rem var(--serif)}
+.chapter span{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.chapter:hover{background:var(--wall);padding-inline:18px}
+
 .lead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;margin-bottom:90px}
 .lead:nth-of-type(even) .art{order:2}
 .art{border:1px solid var(--gold);padding:14px;background:var(--wall)}
@@ -94,14 +102,15 @@ footer{border-top:1px solid var(--line);padding:44px 0;text-align:center;color:v
 @media(max-width:820px){
 .duo{grid-template-columns:1fr 1fr;gap:14px}.title{grid-column:1/-1;order:-1}
 .lead{grid-template-columns:1fr;gap:28px}.lead:nth-of-type(even) .art{order:0}
-section{padding:64px 0}.links{gap:14px;letter-spacing:.1em}.brand{font-size:1.1rem}}
+section{padding:64px 0}.links{gap:10px;letter-spacing:.04em;font-size:.65rem}.brand{font-size:1.1rem}}
+@media(max-width:420px){nav .wrap{flex-direction:column;justify-content:center;gap:2px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="#library">The Collection</a>
-  <div class="links"><a href="#library">Library</a><a href="#leads">Leads</a><a href="#cast">Cast</a></div>
+  <div class="links"><a href="#library">Library</a><a href="#chapters">Chapters</a><a href="#leads">Leads</a><a href="#cast">Cast</a></div>
 </div></nav>
 
 <main id="app"></main>
@@ -117,6 +126,12 @@ const BOOKS = [{
   title:"Always Listening",
   tagline:"Some voices don't stop when the person does.",
   leads:["daisy","rio"],
+  /* Chapters: to add more, copy a line and change the name and file */
+  chapters:[
+   {title:"Chapter 1", file:"pdfs/chapter-1.pdf"},
+   {title:"Chapter 2", file:"pdfs/chapter-2.pdf"},
+   {title:"Chapter 3", file:"pdfs/chapter-3.pdf"}
+  ],
   characters:[
    {id:"rio",name:"Rio Valcourt",role:"Male lead",quote:"I'll keep your secrets. Even the ones you never meant to tell me.",
     facts:{Age:29,Height:"6'2\"",Build:"Lean",Eyes:"Pale amber-gray"},
@@ -156,6 +171,7 @@ const $ = s => document.querySelector(s);
 const find = id => BOOKS.flatMap(b=>b.characters).find(c=>c.id===id);
 const pic = id => `images/${id}.jpg`;
 const facts = c => `<dl>${Object.entries(c.facts).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+const SECTIONS = ["chapters","leads","cast"];
 
 function library(){
   return `<header class="hero"><div class="wrap">
@@ -171,11 +187,19 @@ function library(){
   </div></section>`;
 }
 
+function chapters(b){
+  if(!b.chapters) return "";
+  return `<section id="chapters"><div class="wrap"><div class="head"><p class="kicker">Read the story</p><h2>Chapters</h2></div>
+   <div class="chapters">${b.chapters.map(c=>`<a class="chapter" href="${c.file}" target="_blank" rel="noopener"><strong>${c.title}</strong><span>Read PDF</span></a>`).join("")}</div>
+  </div></section>`;
+}
+
 function book(b){
   const leads=b.leads.map(find), [a,z]=leads;
   const fig=c=>`<figure><img src="${pic(c.id)}" alt="${c.name}"><figcaption>${c.name.split(" ")[0]}</figcaption></figure>`;
   const bars=Array.from({length:45},(_,i)=>`<i style="height:${8+Math.abs(Math.sin(i*.7)*34)}px;animation-delay:-${(i%9)*.2}s"></i>`).join("");
   return `<header class="wrap duo">${fig(a)}<div class="title"><p class="kicker">Exhibit I</p><h1>${b.title}</h1><p>${b.tagline}</p><div class="wave" aria-hidden="true">${bars}</div></div>${fig(z)}</header>
+  ${chapters(b)}
   <section id="leads"><div class="wrap"><div class="head"><p class="kicker">The heart of the story</p><h2>Daisy &amp; Rio</h2></div>
    ${leads.map(c=>`<article class="lead"><div class="art"><img src="${pic(c.id)}" alt="Portrait of ${c.name}"></div><div>
      <p class="kicker">${c.role}</p><h3>${c.name}</h3>${c.quote?`<blockquote>“${c.quote}”</blockquote>`:""}<p>${c.text}</p>${facts(c)}
@@ -188,11 +212,11 @@ function book(b){
 
 function route(){
   const h=location.hash.slice(1);
-  const b=BOOKS.find(x=>x.id===h) || (["leads","cast"].includes(h)?BOOKS[0]:null);
+  const b=BOOKS.find(x=>x.id===h) || (SECTIONS.includes(h)?BOOKS[0]:null);
   const view=b?b.id:"library";
   if($("#app").dataset.view!==view){ $("#app").innerHTML=b?book(b):library(); $("#app").dataset.view=view; }
   document.title=b?`${b.title} — The Collection`:"The Collection";
-  const t=(h==="leads"||h==="cast")&&document.getElementById(h);
+  const t=SECTIONS.includes(h)&&document.getElementById(h);
   t?t.scrollIntoView():scrollTo({top:0,behavior:"instant"});
 }
 

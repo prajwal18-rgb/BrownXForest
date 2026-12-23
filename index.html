@@ -163,9 +163,9 @@ function library(){
     <p class="lede">Every book is an exhibit. Every character, a portrait. Step closer.</p></div></header>
   <section><div class="wrap shelf">
     ${BOOKS.map((b,i)=>`<a class="book" href="#${b.id}"><div class="frame"><div class="cover">
-          <div class="pair" style="grid-template-columns:1fr"><img src="images/Cover.jpg" alt=""></div>
-      <b>${b.title}</b><small>${AUTHOR}</small></div></div>
-      <p class="placard"><strong>${b.title}</strong>Volume ${i+1} · ${b.characters.length} portraits · Enter the exhibit →</p></a>`).join("")}
+      <div class="pair" style="grid-template-columns:1fr"><img src="images/Cover.jpg" alt=""></div>
+  </div></div>
+  <p class="placard"><strong>${b.title}</strong>Volume ${i+1} · ${b.characters.length} portraits · Enter the exhibit →</p></a>`).join("")}
     ${["II","III"].slice(BOOKS.length-1).map(n=>`<div class="book empty"><div class="frame"><div class="cover">Volume ${n}</div></div>
       <p class="placard"><strong>Untitled</strong>This wall is waiting.</p></div>`).join("")}
   </div></section>`;

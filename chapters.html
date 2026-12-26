@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapters — Always Listening</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0809;--ink:#eee5da;--mute:#a4968b;--gold:#d3b382;--red:#8c2b36;
+--serif:"Cormorant Garamond",Garamond,Georgia,serif;--sans:Jost,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:300 16px/1.6 var(--sans);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;
+ background:radial-gradient(circle at 25% 25%,#4a151d99,transparent 40%),radial-gradient(circle at 75% 70%,#2a1b2e99,transparent 40%);animation:breathe 14s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:translate(5%,-4%) scale(1.12)}}
+canvas{position:fixed;inset:0;z-index:-1;pointer-events:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+nav{display:flex;justify-content:space-between;gap:16px;padding:22px clamp(20px,5vw,64px);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+nav a:hover{color:var(--gold)}
+header{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.orb{position:relative;width:190px;height:190px;margin-bottom:48px}
+.orb img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top;border:1px solid var(--gold)}
+.orb i{position:absolute;inset:0;border:1px solid var(--gold);border-radius:50%;animation:ring 4.5s ease-out infinite;opacity:0}
+.orb i:nth-of-type(2){animation-delay:1.5s}.orb i:nth-of-type(3){animation-delay:3s}
+@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.1);opacity:0}}
+h1{font:300 clamp(3.4rem,11vw,8rem)/.95 var(--serif)}
+h1 span{display:inline-block;opacity:0;filter:blur(14px);animation:appear 1.2s forwards}
+@keyframes appear{to{opacity:1;filter:none}}
+header p{font:italic 1.35rem var(--serif);color:var(--mute);margin-top:18px}
+.start{margin-top:36px;padding:13px 32px;border:1px solid var(--gold);border-radius:40px;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;transition:.4s}
+.start:hover{background:var(--gold);color:var(--bg);box-shadow:0 0 40px #d3b38266}
+
+main{position:relative;overflow-x:clip;max-width:900px;margin:0 auto;padding:40px 0}
+svg.thread{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.thread path{fill:none;stroke-width:1.2}
+#ghost{stroke:#ffffff14}
+#live{stroke:var(--gold);filter:drop-shadow(0 0 6px var(--gold))}
+#spark{fill:#fff3dc;filter:drop-shadow(0 0 10px var(--gold))}
+ol{list-style:none}
+li{position:relative;height:170px}
+.ch{position:absolute;top:50%;width:42%;transform:translateY(-50%);opacity:0;filter:blur(8px);transition:opacity .9s,filter .9s,translate .9s}
+li:nth-child(odd) .ch{right:58%;text-align:right;translate:-50px 0}
+li:nth-child(even) .ch{left:58%;translate:50px 0}
+li.seen .ch{opacity:1;filter:none;translate:0 0}
+.dot{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:var(--bg);border:1px solid #ffffff44;transition:.5s}
+li.lit .dot{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 6px #d3b38222,0 0 24px var(--gold)}
+.num{display:block;font:italic 300 clamp(3rem,9vw,5.6rem)/1 var(--serif);color:transparent;-webkit-text-stroke:1px #d3b382aa;transition:.5s}
+.name{display:block;font:400 clamp(1.3rem,4vw,2rem) var(--serif)}
+.act{font-size:.65rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.eq{display:inline-flex;align-items:center;gap:3px;height:22px;margin-top:6px}
+.eq b{width:2px;height:4px;background:var(--gold);transition:height .3s}
+a.ch:hover .num,a.ch:focus-visible .num{color:var(--gold);text-shadow:0 0 30px #d3b38288}
+a.ch:hover .eq b{animation:eq .7s ease-in-out infinite alternate}
+@keyframes eq{to{height:22px}}
+.locked{height:96px}
+.locked .num{font-size:2.2rem;-webkit-text-stroke-color:#ffffff33}
+.locked .act{color:#776a66}
+footer{text-align:center;padding:90px 20px 60px;color:var(--mute);font:italic 1.5rem var(--serif)}
+
+@media(max-width:640px){
+ li:nth-child(n) .ch{left:74px;right:16px;width:auto;text-align:left;translate:30px 0}
+ li.seen:nth-child(n) .ch{translate:0 0}
+ nav{letter-spacing:.1em}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}h1 span,.ch{opacity:1!important;filter:none!important;translate:0 0!important}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="dust"></canvas>
+<nav><a href="index.html#always-listening">← The exhibit</a><a href="index.html">The Collection</a></nav>
+<header>
+  <div class="orb"><i></i><i></i><i></i><img src="images/Cover.jpg" alt="Always Listening cover"></div>
+  <h1 id="title" aria-label="Always Listening"></h1>
+  <p>Lean in. The story is speaking.</p>
+  <a class="start" id="start" href="pdfs/chapter-1.pdf" target="_blank" rel="noopener">Begin Chapter 1</a>
+</header>
+<main id="main">
+  <svg class="thread" aria-hidden="true"><path id="ghost"/><path id="live"/><circle id="spark" r="4"/></svg>
+  <ol id="list"></ol>
+</main>
+<footer>…still listening.</footer>
+
+<script>
+/* ====== EDIT HERE ====== */
+const PUBLISHED = 3;   // how many chapters are uploaded. Change to 4, 5 ... as you add PDFs
+const TOTAL = 30;
+const TITLES = {       // optional names, e.g. 1:"The Last Call"
+};
+/* ======================= */
+const $=s=>document.querySelector(s);
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+$("#title").innerHTML=["Always","Listening"].map((w,k)=>
+  `<div aria-hidden="true">${[...w].map((l,i)=>`<span style="animation-delay:${(k*6+i)*.08}s">${l}</span>`).join("")}</div>`).join("");
+
+const bars=n=>Array.from({length:17},(_,i)=>`<b style="animation-delay:-${((i*7+n)%11)/10}s"></b>`).join("");
+$("#list").innerHTML=Array.from({length:TOTAL},(_,i)=>{
+  const n=i+1, open=n<=PUBLISHED, name=TITLES[n]||`Chapter ${n}`, num=String(n).padStart(2,"0");
+  return open
+   ?`<li><span class="dot"></span><a class="ch" data-n="${n}" href="pdfs/chapter-${n}.pdf" target="_blank" rel="noopener"><span class="num">${num}</span><span class="name">${name}</span><span class="act">Read now</span><br><span class="eq" aria-hidden="true">${bars(n)}</span></a></li>`
+   :`<li class="locked"><span class="dot"></span><div class="ch"><span class="num">${num}</span><span class="act">Not yet heard</span></div></li>`;
+}).join("");
+
+/* remember where the reader left off */
+function resume(n){
+  if(!(n>=1&&n<=PUBLISHED))return;
+  $("#start").href=`pdfs/chapter-${n}.pdf`; $("#start").textContent=`Continue Chapter ${n}`;
+}
+try{resume(+localStorage.getItem("al-last"))}catch{}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-n]"); if(!a)return;
+  try{localStorage.setItem("al-last",a.dataset.n)}catch{}
+  resume(+a.dataset.n);
+});
+
+/* the winding thread */
+const items=[...document.querySelectorAll("li")], live=$("#live"), ghost=$("#ghost"), spark=$("#spark");
+let len=0, pts=[];
+function build(){
+  const w=$("#main").offsetWidth, small=innerWidth<=640;
+  pts=items.map((li,i)=>{
+    const x=small?38+(i%2?9:-9):w/2+(i%2?-1:1)*w*.045, y=li.offsetTop+li.offsetParent.offsetTop*0+li.offsetHeight/2+40;
+    const d=li.querySelector(".dot"); d.style.left=x+"px";
+    return [x,y];
+  });
+  let d=`M ${pts[0][0]} 0`, p=[pts[0][0],0];
+  for(const q of pts){const m=(p[1]+q[1])/2; d+=` C ${p[0]} ${m} ${q[0]} ${m} ${q[0]} ${q[1]}`; p=q;}
+  ghost.setAttribute("d",d); live.setAttribute("d",d);
+  len=live.getTotalLength(); live.style.strokeDasharray=len; draw();
+}
+function draw(){
+  const y=still?1e9:innerHeight*.65-$("#main").getBoundingClientRect().top;
+  let lo=0,hi=len;
+  for(let i=0;i<22;i++){const m=(lo+hi)/2; live.getPointAtLength(m).y<y?lo=m:hi=m;}
+  live.style.strokeDashoffset=len-lo;
+  const s=live.getPointAtLength(lo); spark.setAttribute("cx",s.x); spark.setAttribute("cy",s.y);
+  items.forEach((li,i)=>li.classList.toggle("lit",pts[i][1]<=y));
+}
+addEventListener("scroll",draw,{passive:true});
+new ResizeObserver(build).observe($("#main"));
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("seen")),{rootMargin:"0px 0px -8% 0px"});
+items.forEach(li=>io.observe(li));
+
+/* drifting dust */
+const c=$("#dust"), g=c.getContext("2d"); let P=[];
+function size(){c.width=innerWidth;c.height=innerHeight;
+  P=Array.from({length:Math.min(90,innerWidth/14)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.6+.3,v:Math.random()*.3+.08,t:Math.random()*6}));}
+function tick(){
+  g.clearRect(0,0,c.width,c.height);
+  for(const p of P){p.y-=p.v;p.t+=.012;p.x+=Math.sin(p.t)*.2;if(p.y<0)p.y=c.height;
+    g.fillStyle=`rgba(226,196,150,${.25+.25*Math.sin(p.t*2)})`;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();}
+  requestAnimationFrame(tick);
+}
+addEventListener("resize",size); size(); if(!still)tick();
+</script>
+</body>
+</html>
